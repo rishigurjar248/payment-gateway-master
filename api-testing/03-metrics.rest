@@ -1,0 +1,28 @@
+@metricsUrl = http://localhost:3001
+
+### Metrics Service Health
+GET {{metricsUrl}}/metrics/health
+
+### All Gateway Hot Metrics
+GET {{metricsUrl}}/metrics/gateways
+
+### Cashfree Hot Metrics By Method
+GET {{metricsUrl}}/metrics/gateways/cashfree
+
+### Cashfree UPI Hot Metrics
+GET {{metricsUrl}}/metrics/gateways/cashfree/UPI
+
+### Razorpay UPI Hot Metrics
+GET {{metricsUrl}}/metrics/gateways/razorpay/UPI
+
+### PayU Card Hot Metrics
+GET {{metricsUrl}}/metrics/gateways/payu/CARD
+
+### Juspay Wallet Hot Metrics
+GET {{metricsUrl}}/metrics/gateways/juspay/WALLET
+
+### Cashfree Metric History
+GET {{metricsUrl}}/metrics/history/cashfree
+
+### Razorpay Metric History
+GET {{metricsUrl}}/metrics/history/razorpay

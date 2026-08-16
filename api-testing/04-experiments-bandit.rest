@@ -1,0 +1,95 @@
+@experimentUrl = http://localhost:3002
+@internalApiKey = dev-internal-key-change-in-prod
+
+### Create UPI Experiment
+# @name createUpiExperiment
+POST {{experimentUrl}}/experiments
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "name": "Cashfree first for UPI",
+  "controlWeight": 0.5,
+  "treatmentWeight": 0.5,
+  "treatmentConfig": {
+    "gatewayOrderOverride": ["cashfree", "razorpay", "payu", "juspay"]
+  },
+  "targetMethods": ["UPI"]
+}
+
+### Create Treatment Only UPI Experiment
+# Useful when you want routing decisions to always apply treatment ordering.
+# @name createTreatmentOnlyExperiment
+POST {{experimentUrl}}/experiments
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "name": "PayU first treatment only",
+  "controlWeight": 0,
+  "treatmentWeight": 1,
+  "treatmentConfig": {
+    "gatewayOrderOverride": ["payu", "cashfree", "razorpay", "juspay"]
+  },
+  "targetMethods": ["UPI"]
+}
+
+### List Experiments
+GET {{experimentUrl}}/experiments
+
+### Assign Customer To UPI Experiment
+# @name assignCustomer
+GET {{experimentUrl}}/experiments/assign?customerId=cust_experiment_001&method=UPI
+
+### Get Created Experiment
+GET {{experimentUrl}}/experiments/{{createUpiExperiment.response.body.id}}
+
+### Get Created Experiment Results
+GET {{experimentUrl}}/experiments/{{createUpiExperiment.response.body.id}}/results
+
+### Update Created Experiment
+PATCH {{experimentUrl}}/experiments/{{createUpiExperiment.response.body.id}}
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "name": "Cashfree first for UPI updated",
+  "controlWeight": 0.25,
+  "treatmentWeight": 0.75,
+  "targetMethods": ["UPI"]
+}
+
+### Pause Created Experiment
+POST {{experimentUrl}}/experiments/{{createUpiExperiment.response.body.id}}/pause
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Complete Created Experiment
+POST {{experimentUrl}}/experiments/{{createUpiExperiment.response.body.id}}/complete
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Invalid Experiment ID
+# Expected: 400 UUID validation error.
+GET {{experimentUrl}}/experiments/not-a-uuid
+
+### Bandit State UPI
+GET {{experimentUrl}}/bandit/state/UPI
+
+### Bandit Gateway Order UPI
+GET {{experimentUrl}}/bandit/order/UPI?gateways=cashfree,razorpay,payu,juspay
+
+### Reset Cashfree UPI Bandit State
+POST {{experimentUrl}}/bandit/reset/UPI/cashfree
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Protected Experiment Create Without Internal API Key
+# Expected: 401.
+POST {{experimentUrl}}/experiments
+Content-Type: application/json
+
+{
+  "name": "Should fail without key",
+  "controlWeight": 1,
+  "treatmentWeight": 0,
+  "treatmentConfig": {},
+  "targetMethods": ["UPI"]
+}

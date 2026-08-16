@@ -1,0 +1,80 @@
+@orchestratorUrl = http://localhost:3000
+@internalApiKey = dev-internal-key-change-in-prod
+
+### List Gateways
+GET {{orchestratorUrl}}/gateways
+
+### Get Gateway By Name
+GET {{orchestratorUrl}}/gateways/razorpay
+
+### Update Gateway Success Rate
+PATCH {{orchestratorUrl}}/gateways/razorpay
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "successRate": 0.1
+}
+
+### Restore Gateway Success Rate
+PATCH {{orchestratorUrl}}/gateways/razorpay
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "successRate": 0.87
+}
+
+### Scoring Debug UPI
+GET {{orchestratorUrl}}/scoring/debug?method=UPI&bank=HDFC&amountMinor=33000
+
+### Scoring Debug Card
+GET {{orchestratorUrl}}/scoring/debug?method=CARD&bank=HDFC&amountMinor=150000
+
+### Scoring Debug Wallet
+GET {{orchestratorUrl}}/scoring/debug?method=WALLET&amountMinor=22000
+
+### Circuit Breaker Status
+GET {{orchestratorUrl}}/circuit-breaker/status
+
+### Force Razorpay UPI Circuit Open
+POST {{orchestratorUrl}}/circuit-breaker/force-open/razorpay/UPI
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Force Razorpay UPI Circuit Closed
+POST {{orchestratorUrl}}/circuit-breaker/force-close/razorpay/UPI
+X-Internal-Api-Key: {{internalApiKey}}
+
+### List Retry Policies
+GET {{orchestratorUrl}}/retry-policy
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Get Amazon Retry Policy
+GET {{orchestratorUrl}}/retry-policy/amazon
+X-Internal-Api-Key: {{internalApiKey}}
+
+### Update Amazon Retry Policy
+PUT {{orchestratorUrl}}/retry-policy/amazon
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "maxAttempts": 5,
+  "latencyBudgetMs": 15000,
+  "retryOnTimeout": false
+}
+
+### Restore Amazon Retry Policy
+PUT {{orchestratorUrl}}/retry-policy/amazon
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "maxAttempts": 3,
+  "latencyBudgetMs": 10000,
+  "retryOnTimeout": true
+}
+
+### Protected Route Without Internal API Key
+# Expected: 401.
+GET {{orchestratorUrl}}/retry-policy

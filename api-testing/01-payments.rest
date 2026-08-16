@@ -1,0 +1,119 @@
+@orchestratorUrl = http://localhost:3000
+
+### Create UPI Payment
+# @name createUpiPayment
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-upi-{{$guid}}
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_upi_001",
+  "amountMinor": 33000,
+  "paymentMethod": "UPI",
+  "instrument": {
+    "vpa": "user@paytm",
+    "bank": "HDFC"
+  }
+}
+
+### Get Created UPI Payment
+GET {{orchestratorUrl}}/payments/{{createUpiPayment.response.body.paymentId}}
+
+### Get Created UPI Payment Attempts
+GET {{orchestratorUrl}}/payments/{{createUpiPayment.response.body.paymentId}}/attempts
+
+### Get Created UPI Payment Routing Decision
+GET {{orchestratorUrl}}/payments/{{createUpiPayment.response.body.paymentId}}/routing-decision
+
+### Get Created UPI Payment Status Verification
+GET {{orchestratorUrl}}/payments/{{createUpiPayment.response.body.paymentId}}/status-verification
+
+### Create Card Payment
+# @name createCardPayment
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-card-{{$guid}}
+
+{
+  "merchantId": "swiggy",
+  "customerId": "cust_card_001",
+  "amountMinor": 150000,
+  "paymentMethod": "CARD",
+  "instrument": {
+    "cardNetwork": "VISA",
+    "bank": "HDFC",
+    "last4": "1234"
+  }
+}
+
+### Get Created Card Payment
+GET {{orchestratorUrl}}/payments/{{createCardPayment.response.body.paymentId}}
+
+### Create Wallet Payment
+# @name createWalletPayment
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-wallet-{{$guid}}
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_wallet_001",
+  "amountMinor": 22000,
+  "paymentMethod": "WALLET",
+  "instrument": {
+    "walletProvider": "PAYTM"
+  }
+}
+
+### Idempotency First Request
+# @name idempotencyFirst
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-idempotency-fixed-001
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_idem_001",
+  "amountMinor": 41000,
+  "paymentMethod": "UPI",
+  "instrument": {
+    "vpa": "idem@paytm",
+    "bank": "HDFC"
+  }
+}
+
+### Idempotency Second Request Same Key
+# Should return the cached/same result instead of creating a new payment.
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-idempotency-fixed-001
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_idem_001",
+  "amountMinor": 41000,
+  "paymentMethod": "UPI",
+  "instrument": {
+    "vpa": "idem@paytm",
+    "bank": "HDFC"
+  }
+}
+
+### Invalid Payment Body
+# Expected: 400 validation error.
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: manual-invalid-{{$guid}}
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_invalid_001",
+  "amountMinor": -1,
+  "paymentMethod": "BAD_METHOD",
+  "instrument": {}
+}
+
+### Invalid Payment ID
+# Expected: 400 UUID validation error.
+GET {{orchestratorUrl}}/payments/not-a-uuid

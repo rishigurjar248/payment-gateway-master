@@ -1,0 +1,75 @@
+@orchestratorUrl = http://localhost:3000
+@metricsUrl = http://localhost:3001
+@experimentUrl = http://localhost:3002
+@internalApiKey = dev-internal-key-change-in-prod
+
+### 1. Check Orchestrator Readiness
+GET {{orchestratorUrl}}/ops/readiness
+
+### 2. Check Metrics Readiness
+GET {{metricsUrl}}/ops/readiness
+
+### 3. Check Experiment Readiness
+GET {{experimentUrl}}/ops/readiness
+
+### 4. Create Treatment-Only UPI Experiment
+# @name smokeExperiment
+POST {{experimentUrl}}/experiments
+Content-Type: application/json
+X-Internal-Api-Key: {{internalApiKey}}
+
+{
+  "name": "Smoke treatment UPI",
+  "controlWeight": 0,
+  "treatmentWeight": 1,
+  "treatmentConfig": {
+    "gatewayOrderOverride": ["cashfree", "razorpay", "payu", "juspay"]
+  },
+  "targetMethods": ["UPI"]
+}
+
+### 5. Confirm Assignment For Smoke Customer
+# @name smokeAssignment
+GET {{experimentUrl}}/experiments/assign?customerId=cust_smoke_001&method=UPI
+
+### 6. Create UPI Payment For Smoke Customer
+# @name smokePayment
+POST {{orchestratorUrl}}/payments
+Content-Type: application/json
+idempotency-key: smoke-upi-{{$guid}}
+
+{
+  "merchantId": "amazon",
+  "customerId": "cust_smoke_001",
+  "amountMinor": 33000,
+  "paymentMethod": "UPI",
+  "instrument": {
+    "vpa": "smoke@paytm",
+    "bank": "HDFC"
+  }
+}
+
+### 7. Check Smoke Payment
+GET {{orchestratorUrl}}/payments/{{smokePayment.response.body.paymentId}}
+
+### 8. Check Smoke Attempts
+GET {{orchestratorUrl}}/payments/{{smokePayment.response.body.paymentId}}/attempts
+
+### 9. Check Smoke Routing Decision
+# Expected: variant TREATMENT and ranked gateways starting with treatment order.
+GET {{orchestratorUrl}}/payments/{{smokePayment.response.body.paymentId}}/routing-decision
+
+### 10. Check Smoke Status Verification
+GET {{orchestratorUrl}}/payments/{{smokePayment.response.body.paymentId}}/status-verification
+
+### 11. Check Cashfree UPI Metrics
+GET {{metricsUrl}}/metrics/gateways/cashfree/UPI
+
+### 12. Check Experiment Results
+GET {{experimentUrl}}/experiments/{{smokeExperiment.response.body.id}}/results
+
+### 13. Check Bandit State
+GET {{experimentUrl}}/bandit/state/UPI
+
+### 14. Check Circuit Breaker Status
+GET {{orchestratorUrl}}/circuit-breaker/status

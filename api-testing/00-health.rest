@@ -1,0 +1,24 @@
+@orchestratorUrl = http://localhost:3000
+@metricsUrl = http://localhost:3001
+@experimentUrl = http://localhost:3002
+
+### Payment Orchestrator Liveness
+GET {{orchestratorUrl}}/ops/liveness
+
+### Payment Orchestrator Readiness
+GET {{orchestratorUrl}}/ops/readiness
+
+### Metrics Service Liveness
+GET {{metricsUrl}}/ops/liveness
+
+### Metrics Service Readiness
+GET {{metricsUrl}}/ops/readiness
+
+### Experiment Service Liveness
+GET {{experimentUrl}}/ops/liveness
+
+### Experiment Service Readiness
+GET {{experimentUrl}}/ops/readiness
+
+### Metrics Consumer Health
+GET {{metricsUrl}}/metrics/health
